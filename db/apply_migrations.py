@@ -22,7 +22,6 @@ def get_connection(database_url: str) -> Any:
             "Install a PostgreSQL driver first: pip install 'psycopg[binary]'"
         ) from error
 
-
 def get_migration_files() -> list[Path]:
     """Return SQL migration files ordered by filename."""
     return sorted(MIGRATIONS_DIR.glob("*.sql"))
