@@ -4,6 +4,8 @@ import type {SearchResult} from '../lib/api';
 export interface ResultCardProps {
   /** The single search hit to render. */
   readonly result: SearchResult;
+  /** Called with this result when the card is activated (click/Enter/Space). */
+  readonly onSelect: (result: SearchResult) => void;
 }
 
 /** Fallback text shown when a result has neither caption nor transcript. */
@@ -40,28 +42,24 @@ function MediaPreview({
 }
 
 /**
- * A single search result rendered as a card: a media-type preview, the caption
- * (or transcript) snippet, and a source-platform badge that links back to the
- * originating post.
+ * A single search result rendered as a clickable card: a media-type preview,
+ * the caption (or transcript) snippet, and a source-platform badge. Activating
+ * the card opens the detail view via {@link ResultCardProps.onSelect}.
  */
-export function ResultCard({result}: ResultCardProps) {
+export function ResultCard({result, onSelect}: ResultCardProps) {
   return (
-    <article className="result-card">
+    <button
+      type="button"
+      className="result-card"
+      onClick={() => onSelect(result)}
+    >
       <MediaPreview mediaType={result.media_type} />
       <div className="result-card__body">
         <p className="result-card__snippet">{snippetFor(result)}</p>
         <div className="result-card__meta">
           <span className="result-card__badge">{result.source_platform}</span>
-          <a
-            className="result-card__link"
-            href={result.source_url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            View source
-          </a>
         </div>
       </div>
-    </article>
+    </button>
   );
 }

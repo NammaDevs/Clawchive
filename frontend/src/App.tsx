@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {SearchBar} from './components/SearchBar';
 import {ResultsGrid} from './components/ResultsGrid';
+import {MediaDetail} from './components/MediaDetail';
 import {ApiError, searchMedia} from './lib/api';
 import type {SearchResult} from './lib/api';
 
@@ -32,10 +33,12 @@ export default function App() {
   const [status, setStatus] = useState<SearchStatus>('idle');
   const [results, setResults] = useState<readonly SearchResult[]>([]);
   const [errorMessage, setErrorMessage] = useState('');
+  const [selected, setSelected] = useState<SearchResult | null>(null);
 
   const handleSearch = async (query: string) => {
     setStatus('loading');
     setErrorMessage('');
+    setSelected(null);
     try {
       const hits = await searchMedia(query);
       setResults(hits);
@@ -75,9 +78,13 @@ export default function App() {
         )}
 
         {status === 'done' && results.length > 0 && (
-          <ResultsGrid results={results} />
+          <ResultsGrid results={results} onSelect={setSelected} />
         )}
       </section>
+
+      {selected !== null && (
+        <MediaDetail result={selected} onClose={() => setSelected(null)} />
+      )}
     </main>
   );
 }

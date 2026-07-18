@@ -5,6 +5,8 @@ import {ResultCard} from './ResultCard';
 export interface ResultsGridProps {
   /** The results to render, one card each. */
   readonly results: readonly SearchResult[];
+  /** Called with a result when its card is selected, to open the detail view. */
+  readonly onSelect: (result: SearchResult) => void;
 }
 
 /**
@@ -12,12 +14,12 @@ export interface ResultsGridProps {
  * Empty/loading/error states are handled by the parent, so this component
  * assumes it is given a non-empty list.
  */
-export function ResultsGrid({results}: ResultsGridProps) {
+export function ResultsGrid({results, onSelect}: ResultsGridProps) {
   return (
     <ul className="results-grid" aria-label="Search results">
       {results.map(result => (
         <li key={result.media_id} className="results-grid__item">
-          <ResultCard result={result} />
+          <ResultCard result={result} onSelect={onSelect} />
         </li>
       ))}
     </ul>
