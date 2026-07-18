@@ -2,7 +2,8 @@
     "python.terminal.activateEnvironment": true,
     "python.terminal.activateEnvInCurrentTerminal": true,
     "python.analysis.extraPaths": [
-        "./api"
+        "./api",
+        "./worker"
     ],
     "workbench.browser.openLocalhostLinks": false
 }
