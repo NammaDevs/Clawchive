@@ -7,7 +7,9 @@ import os
 import sys
 from pathlib import Path
 from typing import Any
+from dotenv import load_dotenv
 
+load_dotenv()
 
 MIGRATIONS_DIR = Path(__file__).parent / "migrations"
 
