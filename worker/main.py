@@ -12,6 +12,7 @@ import psycopg
 from psycopg.rows import DictRow
 
 from .db import connect
+from .process_job import process_job as download_media
 
 
 LOGGER = logging.getLogger(__name__)
@@ -103,13 +104,12 @@ def mark_job_status(
   log_event("job_status_changed", job_id=job_id, status=status, error=error)
 
 
-def process_job(job: Job) -> None:
-  """Processes one job.
-
-  This stub is intentionally limited to logging. Future media download and
-  inference stages belong here.
-  """
+def process_job(
+    connection: psycopg.Connection[DictRow], job: Job
+) -> None:
+  """Downloads the job's media and records its metadata."""
   log_event("job_processing", job_id=job.id, payload=job.payload)
+  download_media(connection, job.id, job.payload)
 
 
 def run_worker() -> None:
@@ -128,7 +128,7 @@ def run_worker() -> None:
       job = claim_pending_job(active_connection)
       if job is not None:
         try:
-          process_job(job)
+          process_job(active_connection, job)
           mark_job_status(active_connection, job.id, "done")
         except Exception as error:  # pylint: disable=broad-exception-caught
           LOGGER.exception("Job processing failed: %s", job.id)
