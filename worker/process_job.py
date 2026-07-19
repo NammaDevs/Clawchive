@@ -9,6 +9,8 @@ import urllib.parse
 import urllib.request
 import uuid
 from dataclasses import dataclass
+import sys
+
 from pathlib import Path
 from typing import Any
 
@@ -75,14 +77,20 @@ def _transcript_from_vtt(path: Path) -> str | None:
 
 def _run(command: list[str], job_id: str) -> None:
   """Runs a downloader command and raises a useful error on failure."""
+  downloader = (
+      command[2]
+      if len(command) > 2 and command[0] == sys.executable and command[1] == "-m"
+      else command[0]
+  )
   try:
     subprocess.run(command, check=True, capture_output=True, text=True)
   except FileNotFoundError as error:
-    raise RuntimeError(f"Required downloader is unavailable: {command[0]}") from error
+    raise RuntimeError(f"Required downloader is unavailable: {downloader}") from error
   except subprocess.CalledProcessError as error:
     output = (error.stderr or error.stdout or "").strip()
-    _log_event("media_download_failed", job_id=job_id, downloader=command[0])
-    raise RuntimeError(f"{command[0]} failed: {output[-1000:]}") from error
+    _log_event("media_download_failed", job_id=job_id, downloader=downloader)
+    raise RuntimeError(f"{downloader} failed: {output[-1000:]}") from error
+
 
 
 def _download_telegram(payload: dict[str, Any], destination: Path) -> DownloadedMedia:
@@ -135,12 +143,21 @@ def _download_url(payload: dict[str, Any], destination: Path, job_id: str) -> Do
   source_platform = platform if isinstance(platform, str) and platform else "manual"
 
   if _is_image_post(payload, url):
-    _run(["gallery-dl", "-D", str(destination), url], job_id)
+    _run([sys.executable, "-m", "gallery_dl", "-D", str(destination), url], job_id)
   else:
     _run([
-        "yt-dlp", "--write-subs", "--write-auto-subs", "--sub-lang", "en",
-        "-o", str(destination / "%(title).200B-%(id)s.%(ext)s"), url,
+        sys.executable,
+        "-m",
+        "yt_dlp",
+        "--write-subs",
+        "--write-auto-subs",
+        "--sub-lang",
+        "en",
+        "-o",
+        str(destination / "%(title).200B-%(id)s.%(ext)s"),
+        url,
     ], job_id)
+
 
   files = _media_files(destination)
   if not files:
