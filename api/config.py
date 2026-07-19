@@ -14,7 +14,6 @@ class Settings(BaseSettings):
   database_url: str
   frontend_origin: str
   gemini_api_key: str
-  moondream_api_key: str
   inference_adapter: str
   telegram_bot_token: str
 

@@ -15,6 +15,8 @@ from typing import Any
 import psycopg
 from psycopg.rows import DictRow
 
+from .inference import get_adapter
+
 
 LOGGER = logging.getLogger(__name__)
 TMP_ROOT = Path(__file__).resolve().parent / "tmp"
@@ -180,6 +182,19 @@ def _insert_media(
   return media_id
 
 
+def _update_media_description(
+    connection: psycopg.Connection[DictRow], media_id: str, media_path: Path
+) -> None:
+  """Generates and stores caption/transcript metadata for a media row."""
+  description = get_adapter().describe(str(media_path))
+  connection.execute(
+      "UPDATE media SET caption = %s, transcript = %s WHERE id = %s",
+      (description.caption, description.transcript, media_id),
+  )
+  connection.commit()
+  _log_event("media_described", media_id=media_id, local_path=str(media_path))
+
+
 def process_job(
     connection: psycopg.Connection[DictRow], job_id: str, payload: dict[str, Any]
 ) -> str:
@@ -191,7 +206,9 @@ def process_job(
       media = _download_telegram(payload, destination)
     else:
       media = _download_url(payload, destination, job_id)
-    return _insert_media(connection, job_id, media)
+    media_id = _insert_media(connection, job_id, media)
+    _update_media_description(connection, media_id, media.path)
+    return media_id
   finally:
     shutil.rmtree(destination, ignore_errors=True)
     _log_event("job_temp_cleaned", job_id=job_id)
