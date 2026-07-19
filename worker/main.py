@@ -11,7 +11,7 @@ from typing import Any
 import psycopg
 from psycopg.rows import DictRow
 
-from db import connect
+from .db import connect
 
 
 LOGGER = logging.getLogger(__name__)
